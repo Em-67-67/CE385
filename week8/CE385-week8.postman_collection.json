@@ -1,0 +1,166 @@
+{
+  "info": {
+    "name": "CE385 week8",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Paginate",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/students?page=1&limit=3"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().data).to.have.lengthOf(3);",
+              "pm.expect(pm.response.json().meta).to.deep.eql({page:1, limit:3, total:5, totalPages:2});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Search and sort",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/students?q=somying&sort=score&order=asc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().data.map(student => student.email)).to.eql([\"somying@dpu.ac.th\"]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Create student",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/students",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"66019999\",\n  \"name\": \"Test Student\",\n  \"email\": \"test@dpu.ac.th\",\n  \"score\": 70\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const student = pm.response.json().data;",
+              "pm.expect(student.score).to.eql(70);",
+              "pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/v1/students/\" + student.id);",
+              "pm.collectionVariables.set(\"studentId\", student.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Find student",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().data.id).to.eql(pm.collectionVariables.get(\"studentId\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Update student",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/students/{{studentId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"score\": 95\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().data.score).to.eql(95);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Delete student",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));",
+              "pm.expect(pm.response.text()).to.eql(\"\");"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

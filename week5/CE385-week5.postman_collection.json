@@ -1,0 +1,109 @@
+{
+  "info": {
+    "name": "CE385 week5",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/todos/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().status).to.eql(\"ok\");"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. List todos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/todos/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json()).to.have.lengthOf.at.least(4);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Find todo",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/todos/2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().id).to.eql(2);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Create todo",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/todos/todos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Document tests\",\n  \"done\": false,\n  \"priority\": \"medium\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.expect(pm.response.json().title).to.eql(\"Document tests\");"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
