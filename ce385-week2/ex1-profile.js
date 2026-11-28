@@ -1,9 +1,9 @@
-// ใส่ข้อมูลจริงก่อนส่งงาน
-const nickname = process.env.NICKNAME ?? "[ชื่อเล่น]";
+// ข้อมูลสำหรับแสดงบนบัตรแนะนำตัว
+const nickname = "เอ็ม";
 const studentId = "68113202";
-const age = process.env.AGE ?? "[อายุ]";
+const age = 22;
 const major = "วิศวกรรมคอมพิวเตอร์";
-const courseCount = process.env.COURSE_COUNT ?? "[จำนวนวิชา]";
+const courseCount = 5;
 // คำนวณปีจบโดยสมมติว่าเหลืออีกสองปี
 const currentYear = 2569;
 const yearsRemaining = 2;
